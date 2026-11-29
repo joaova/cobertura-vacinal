@@ -31,23 +31,23 @@ Caixa Postal 15.064 -- 91.501-970 -- Porto Alegre -- RS -- Brasil
 \maketitle
 
 \begin{abstract}
-This paper presents a working platform integrating 70 public files on MMR vaccination, measles and population in Brazil, covering 2015--2026 and detailing 497 municipalities in Rio Grande do Sul. Python and SQLite support data preparation and queries; Streamlit and Plotly provide six pages with filters and exports. Automated tests reproduce the original report's results. Analyses highlight second-dose coverage below target and sensitivity to annual aggregation methods. Partial periods, sparse events and unreconciled differences from official summaries limit interpretation. The contribution is a reproducible integration tool intended to support local health teams, without inferring causality.
+This paper presents a working platform integrating 70 public files on MMR vaccination, measles and population in Brazil, covering 2015--2026 and detailing 497 municipalities in Rio Grande do Sul. Python and SQLite support data preparation and queries; Streamlit and Plotly provide six pages with filters and exports. Automated tests check data extraction, integration and queries. Analyses highlight second-dose coverage below target and sensitivity to annual aggregation methods. Partial periods, sparse events and unreconciled differences from official summaries limit interpretation. The contribution is a reproducible integration tool intended to support local health teams, without inferring causality.
 \end{abstract}
 
 \begin{resumo}
-Este trabalho apresenta uma plataforma implementada que integra 70 arquivos públicos de vacinação, sarampo e população entre 2015 e 2026, detalhando 497 municípios gaúchos. Python e SQLite sustentam o tratamento e as consultas; Streamlit e Plotly oferecem seis páginas com filtros e exportação. Testes automatizados reproduzem os resultados do anteprojeto. As análises destacam cobertura da segunda dose abaixo da meta e sensibilidade ao método de agregação anual. Períodos parciais, eventos esparsos e divergências com balanços oficiais limitam a interpretação. A contribuição é uma ferramenta reprodutível de integração para apoiar equipes locais, sem inferência causal.
+Este trabalho apresenta uma plataforma implementada que integra 70 arquivos públicos de vacinação, sarampo e população entre 2015 e 2026, detalhando 497 municípios gaúchos. Python e SQLite sustentam o tratamento e as consultas; Streamlit e Plotly oferecem seis páginas com filtros e exportação. Testes automatizados verificam a extração, a integração e as consultas. As análises destacam cobertura da segunda dose abaixo da meta e sensibilidade ao método de agregação anual. Períodos parciais, eventos esparsos e divergências com balanços oficiais limitam a interpretação. A contribuição é uma ferramenta reprodutível de integração para apoiar equipes locais, sem inferência causal.
 \end{resumo}
 
 \section{Introdução}
-A vacinação previne doenças, complicações e mortes, além de contribuir para reduzir a circulação de agentes infecciosos. No caso do sarampo, doença viral de elevada transmissibilidade, a Organização Mundial da Saúde (OMS) estima que a vacinação evitou aproximadamente 59 milhões de mortes entre 2000 e 2024 \cite{oms2026}. A vacina Tríplice Viral protege contra sarampo, caxumba e rubéola; seu monitoramento é relevante para a atenção primária e para a vigilância epidemiológica.
+A vacinação previne doenças, complicações e mortes, além de contribuir para reduzir a circulação de agentes infecciosos. No caso do sarampo, doença viral de elevada transmissibilidade, a Organização Mundial da Saúde (OMS) estima que a vacinação evitou mais de 60 milhões de mortes entre 2000 e 2025 \cite{oms2026}. A vacina Tríplice Viral protege contra sarampo, caxumba e rubéola; seu monitoramento é relevante para a atenção primária e para a vigilância epidemiológica.
 
 A proteção coletiva, também chamada de imunidade de rebanho, ocorre quando a presença de pessoas imunes dificulta a transmissão e beneficia indiretamente pessoas suscetíveis. Para o sarampo, a OMS recomenda alcançar e manter cobertura de pelo menos 95\% com duas doses em cada distrito \cite{omssarampo}. No Brasil, a meta de cobertura da Tríplice Viral adotada pelo Programa Nacional de Imunizações (PNI) é de 95\% \cite{manual2024}. Essa meta orienta o acompanhamento dos serviços: uma média estadual elevada não garante distribuição homogênea da proteção, e cobertura administrativa não equivale a uma medição direta da imunidade de toda a população.
 
 Comparar Porto Alegre, o Rio Grande do Sul (RS) e o Brasil exige integrar vacinação, ocorrência da doença e população, disponíveis em arquivos com formatos, códigos, períodos e regras distintos. O problema computacional abordado é tornar essa integração rastreável e consultável, preservando as limitações de cada fonte.
 
-O contexto de aplicação é o PET-Saúde: Informação e Saúde Digital, voltado à integração entre formação, serviços e comunidade \cite{petsaude}. A plataforma pretende apoiar preceptores e equipes das Unidades Básicas de Saúde (UBS), ainda sem avaliação em uso real. Integra cobertura da primeira (D1) e segunda dose (D2), aplicações mensais e casos de sarampo por \textbf{ano de início do exantema}, calculando incidência por 100 mil habitantes. O exantema é um dos sintomas, não um sinônimo do início de todos os sintomas.
+O contexto de aplicação é o PET-Saúde: Informação e Saúde Digital, voltado à integração entre formação, serviços e comunidade \cite{petsaude}. A plataforma pretende apoiar preceptores e equipes das Unidades Básicas de Saúde (UBS), ainda sem avaliação em uso real. Integra cobertura da primeira (D1) e segunda dose (D2), aplicações mensais e casos de sarampo por \textbf{ano de início do exantema}, calculando incidência por 100 mil habitantes. Esse marco foi escolhido porque o exantema integra a definição de caso suspeito, e sua data de início orienta a investigação epidemiológica e os prazos de coleta de amostras \cite{nota344}.
 
-Este artigo atualiza o anteprojeto para descrever a implementação em Python, SQLite e Streamlit/Plotly. A contribuição é a integração reprodutível para consulta territorial, sem estimar eficácia vacinal nem atribuir causalidade aos cruzamentos. As Seções 2 a 4 apresentam dados, ambiente e metodologia; a Seção 5, funcionalidades e resultados; a Seção 6, validação e pendências; e a Seção 7 conclui.
+Este artigo descreve a implementação em Python, SQLite e Streamlit/Plotly. A contribuição é a integração reprodutível para consulta territorial, sem estimar eficácia vacinal nem atribuir causalidade aos cruzamentos. As Seções 2 a 4 apresentam dados, ambiente e metodologia; a Seção 5, funcionalidades e resultados; a Seção 6, validação e pendências; e a Seção 7 conclui.
 
 \section{Descrição da base de dados}
 O acervo contém 70 arquivos nacionais, das 27 Unidades da Federação (UFs) e dos 497 municípios do RS. Somente o RS possui detalhamento municipal. A cobertura abrange 2015--2026; aplicações, numeradores e denominadores mensais estão disponíveis desde 2023. O processamento populacional utiliza 2015--2025 e replica 2025 para a incidência de 2026.
@@ -73,14 +73,16 @@ IBGE/Base dos Dados, CSV & 2 & População por UF e município, 1991--2025; 2026
 Os arquivos de vacinação e de vigilância provêm dos sistemas divulgados pelo Ministério da Saúde \cite{tabnet,paineis}. A população tem origem no IBGE e foi obtida pela Base dos Dados \cite{basedados}. A aquisição ocorreu por exportação manual dos portais; o ETL lê o acervo local e não executa coleta automatizada. As planilhas de cobertura registram extração em 23/10/2026 e os CSVs do SINAN informam disponibilização no TABNET em setembro de 2026. Não há uma data de aquisição individual documentada para todo o acervo; a modificação local de um arquivo não é usada como equivalente à data de extração da fonte.
 
 \subsection{Modelo relacional e dicionário resumido}
-O modelo contém quatro entidades principais e três tabelas de apoio (Figura~\ref{fig:modelo}). A localidade possui identificador interno e código IBGE único: 00 para Brasil, dois dígitos para UFs e seis para municípios. Há unicidade nas combinações localidade--ano e localidade--ano--mês--dose.
+O esquema relacional da Figura~\ref{fig:modelo} apresenta cinco tabelas: LOCALIDADE, VACINACAO\_ANUAL, VACINACAO\_MENSAL, NOTIFICACAO\_SARAMPO e a extensão NOTIFICACAO\_ANO\_NOTIF. LOCALIDADE centraliza o cadastro territorial e participa de quatro relações 1:N com as tabelas de vacinação e de casos. Seu identificador interno é a chave primária (PK), referenciada como chave estrangeira (FK) nas quatro tabelas. O código IBGE é único: 00 para Brasil, dois dígitos para UFs e seis para municípios.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{modelo_relacional.pdf}
-\caption{Estrutura principal do banco. As setas representam relações 1:N de Localidade com cada tabela de fatos. As tabelas de apoio preservam outro critério de data e a rastreabilidade.}
+\caption{Modelo relacional com atributos, chaves primárias (PK), chaves estrangeiras (FK) e quatro relações 1:N. A extensão [EXT] registra casos por ano de notificação, separadamente do ano de início do exantema.}
 \label{fig:modelo}
 \end{figure}
+
+As tabelas de vacinação anual, vacinação mensal e sarampo possuem chaves primárias próprias e restrições de unicidade em localidade--ano ou, para os registros mensais, localidade--ano--mês--dose. NOTIFICACAO\_ANO\_NOTIF utiliza a chave primária composta por id\_localidade e ano\_notificacao. A visão VW\_CRUZAMENTO reúne cobertura anual e casos por localidade e ano de início do exantema. FONTE\_ARQUIVO e LOG\_QUALIDADE completam as sete tabelas físicas com rastreabilidade e controle de qualidade; não são exibidas no diagrama, mas constam na Tabela~\ref{tab:modelo}.
 
 \begin{table}[!htbp]
 \centering
@@ -114,7 +116,7 @@ O ambiente verificado foi Python 3.14.10, SQLite 3.54.0, pandas 3.1.1, NumPy 2.5
 O projeto separa extratores, carga, consultas, estatística e interface, que abre o banco somente para leitura. O cache considera caminho, identificação, modificação e tamanho do arquivo, renovando consultas e conexão quando o ETL recria o banco. Seus parâmetros de versão participam da chave do cache, conforme a documentação \cite{streamlitcache}.
 
 \section{Metodologia}
-O estudo utiliza dados agregados, sem identificação individual. O fluxo compreende leitura, padronização, integração territorial e temporal, carga, consultas e apresentação. O recorte desta revisão é 22/11/2026.
+O estudo utiliza dados agregados, sem identificação individual. O fluxo compreende leitura, padronização, integração territorial e temporal, carga, consultas e apresentação. O recorte dos dados utilizados é 22/11/2026.
 
 \subsection{Tratamento e controle de qualidade}
 O tratamento interpreta latin1, ponto e vírgula e vírgula decimal nos CSVs do TABNET. Nas planilhas, reorganiza cabeçalhos de três linhas e converte proporções em porcentagem. O código municipal do IBGE, com sete dígitos, é compatibilizado com os seis das demais fontes e verificado contra o cadastro territorial.
@@ -136,7 +138,7 @@ Entre 2015 e 2022, a cobertura anual é a taxa fornecida pelo TABNET. Para 2023-
  \qquad
  CV_{\text{razão}}=100\frac{\sum_m n_m}{\sum_m p_m}.
 \end{equation}
-A média simples é o padrão da interface e reproduz a tabela do anteprojeto; a razão das somas é uma alternativa de sensibilidade. Essa reprodução não comprova equivalência à cobertura anual oficial. Além disso, a Nota Técnica nº 90/2025 descreve mudança, a partir de 2024, para o indivíduo vacinado como unidade do numerador \cite{nota90}. A comparabilidade entre fontes e períodos exige validar as regras de extração e agregação, não apenas aplicar a mesma fórmula.
+A média simples é o padrão da interface; a razão das somas é uma alternativa de sensibilidade. O uso desses métodos não comprova equivalência à cobertura anual oficial. Além disso, a Nota Técnica nº 90/2025 descreve mudança, a partir de 2024, para o indivíduo vacinado como unidade do numerador \cite{nota90}. A comparabilidade entre fontes e períodos exige validar as regras de extração e agregação, não apenas aplicar a mesma fórmula.
 
 Há 3.144 registros mensais com população-alvo zero; a fonte utiliza a sentinela $10^{-6}$ na proporção, convertida em 0,0001\%. A implementação atual incorpora essa sentinela na média mensal e mantém os numeradores na razão das somas. Ambos os comportamentos são aqui documentados como limitações ainda pendentes de validação. Não se substituem silenciosamente os valores para produzir este artigo, nem se apresenta a alternativa como uma correção já homologada.
 
@@ -148,8 +150,8 @@ Em 2026, cobertura abrange janeiro--agosto, aplicações janeiro--outubro e vigi
 A interface permite comparar cobertura e incidência no mesmo ano ou com defasagem de um ou dois anos, agrupando localidades abaixo de 95\% e com 95\% ou mais. O módulo secundário calcula Spearman, p-valor assintótico e intervalo aproximado de Fisher. Esses resultados são exploratórios: a documentação do SciPy alerta para a precisão do p-valor em amostras menores e sugere considerar testes de permutação \cite{scipy}. Empates por ausência de casos, dependência espacial, filtros e diferentes composições etárias limitam a inferência. A análise restrita a localidades com casos altera a população estudada e não substitui a análise de todas as localidades elegíveis.
 
 \section{Funcionalidades e resultados}
-\subsection{Da proposta à interface implementada}
-As quatro consultas básicas e duas operações avançadas do anteprojeto foram implementadas em funções reutilizáveis, com filtros parametrizados. A Tabela~\ref{tab:paginas} relaciona essa proposta às seis páginas atuais. A comparação por UF usa o ano escolhido; a série histórica aceita diferentes localidades. As particularidades das fontes são acessíveis em avisos e 2026 recebe sinalização visual. As tabelas oferecem CSV e Excel; os gráficos permitem PNG pelo controle do Plotly e download em HTML interativo.
+\subsection{Interface e recursos de consulta}
+As consultas territoriais e temporais são implementadas em funções reutilizáveis, com filtros parametrizados. A Tabela~\ref{tab:paginas} apresenta as seis páginas da interface e seus recursos. A comparação por UF usa o ano escolhido; a série histórica aceita diferentes localidades. As particularidades das fontes são acessíveis em avisos e 2026 recebe sinalização visual. As tabelas oferecem CSV e Excel; os gráficos permitem PNG pelo controle do Plotly e download em HTML interativo.
 
 \begin{table}[!htbp]
 \centering
@@ -158,13 +160,13 @@ As quatro consultas básicas e duas operações avançadas do anteprojeto foram 
 \small
 \begin{tabularx}{\textwidth}{@{}p{3.4cm}X@{}}
 \toprule
-Página & Recursos implementados e relação com o anteprojeto \\
+Página & Recursos implementados \\
 \midrule
 Visão geral & Indicadores do ano escolhido para Brasil, RS e Porto Alegre; evolução D1/D2 e casos; leitura rápida. \\
-Cobertura vacinal & Série histórica (CB1), D1/D2 por UF (CB2), municípios na meta e tabela por situação, nome e faixa de cobertura (CB4). \\
-Casos e incidência & Ranking municipal, estadual ou nacional (CB3); seleção de ano ou intervalo, população mínima, casos mínimos e ordenação. \\
-Cobertura $\times$ sarampo & Junção localidade--ano (CA1); comparação por meta, defasagem, dispersão, Spearman e contexto epidemiológico com fontes. \\
-Ficha do município & Cobertura, casos, incidência e séries anuais; aplicações mensais com uma linha por ano e painéis D1/D2 (CA2); Excel com duas abas. \\
+Cobertura vacinal & Série histórica, D1/D2 por UF, municípios na meta e tabela por situação, nome e faixa de cobertura. \\
+Casos e incidência & Ranking municipal, estadual ou nacional; seleção de ano ou intervalo, população mínima, casos mínimos e ordenação. \\
+Cobertura $\times$ sarampo & Junção localidade--ano; comparação por meta, defasagem, dispersão, Spearman e contexto epidemiológico com fontes. \\
+Ficha do município & Cobertura, casos, incidência e séries anuais; aplicações mensais com uma linha por ano e painéis D1/D2; Excel com duas abas. \\
 Dados e metodologia & Manifesto de fontes, modelo, dicionário, log, limitações, versões e consultas SQL em texto expansível. \\
 \bottomrule
 \end{tabularx}
@@ -239,19 +241,21 @@ A relação exploratória acrescenta uma leitura complementar. Para D2 em 2019, 
 
 Esse resultado não demonstra que a cobertura do ano causou ou preveniu os eventos. Há somente 31 pares município--ano com casos entre 3.976 possíveis em 2018--2025, além de diferenças de idade, circulação regional e importação. Nas UFs, por exemplo, todas ficam abaixo de 95\% em D2 em 2019, impossibilitando comparar dois grupos nesse recorte. A interface informa grupos vazios e ausência de variação; p-valores e intervalos permanecem em detalhes, sem fundamentar conclusões causais neste artigo.
 
-\section{Validação, atendimento às avaliações e próximos passos}
-A verificação de 22/11/2026 aprovou os 82 testes de extração, integração, consultas, estatística, páginas e cache. Foram reproduzidas as 36 linhas históricas do anteprojeto para Brasil, RS e Porto Alegre. Os testes abrangem cobertura ausente, grupos vazios, anos sem casos, filtros e substituição do SQLite. Demonstram consistência com as regras implementadas, não validação epidemiológica externa ou usabilidade.
+\section{Validação e próximos passos}
+A verificação de 22/11/2026 aprovou os 82 testes de extração, integração, consultas, estatística, páginas e cache. Foram conferidos os 36 registros das séries históricas de Brasil, RS e Porto Alegre. Os testes abrangem cobertura ausente, grupos vazios, anos sem casos, filtros e substituição do SQLite. Demonstram consistência com as regras implementadas, não validação epidemiológica externa ou usabilidade.
 
-Os resultados foram recalculados do banco em modo somente leitura. O material complementar inclui gerador das figuras, dados e hash do banco. São gráficos autorais, sem representar uma nova interface. O texto utiliza o estilo SBC fornecido; equações, tabelas e gráficos substituem as listagens SQL/Python.
+Os resultados foram recalculados do banco em modo somente leitura. O material complementar inclui gerador das figuras, dados e hash do banco. Os gráficos são autorais, produzidos a partir dos dados integrados para apresentar os indicadores e suas limitações.
 
-As avaliações do JEMS orientaram avisos, exportações, filtros, documentação de versões e datas, comparação mensal por ano e um modelo legível. Foram corrigidos o título e a terminologia epidemiológica.
+A documentação reúne versões das bibliotecas, datas disponíveis nas fontes, dicionário de dados, modelo relacional e limitações de interpretação. Na interface, avisos contextualizam os indicadores e os períodos parciais, enquanto filtros e exportações permitem consultar e reutilizar os recortes selecionados.
 
 Expandir municípios para outras UFs exige novos arquivos. Estimar doses de 2015--2022 exige populações-alvo ausentes; a população total não pode substituí-las. A análise estatística foi incorporada como exploração, sem estimar efeitos individuais.
 
 ETL, banco, consultas, interface e testes estão concluídos. Permanecem pendentes a validação epidemiológica, a reconciliação dos casos, a correção do ranking acumulado, a avaliação com preceptores e a publicação em nuvem. O efeito das revisões populacionais sobre cobertura infantil exige examinar a população-alvo específica, além do denominador IBGE da incidência. A avaliação poderá registrar conclusão, dificuldades e tempo em tarefas de localizar municípios abaixo da meta, comparar séries, identificar meses de menor aplicação e exportar fichas. Ainda não foram coletados resultados de uso, satisfação ou impacto na rotina das UBS.
 
+Como perspectiva futura, propõe-se ampliar o dashboard para mapear a cobertura vacinal por área de abrangência de cada UBS, relacionando os dados aos territórios atendidos. Esse detalhamento permitirá identificar áreas e grupos com menor cobertura, acompanhar sua evolução e apoiar o planejamento de ações locais de vacinação. A proposta depende de dados de vacinação com detalhamento territorial compatível, da delimitação das áreas de abrangência e da validação com as equipes de saúde; essa funcionalidade ainda não foi implementada.
+
 \section{Considerações finais}
-A plataforma transforma 70 arquivos heterogêneos em um banco relacional consultável e uma interface com seis páginas oficiais, possibilitando examinar cobertura da Tríplice Viral, casos de sarampo, incidência e aplicações mensais. A implementação incorpora filtros, exportações, rastreabilidade e testes, avançando além do planejamento descrito no anteprojeto. Os exemplos evidenciam a distância da D2 em relação à meta, a diferença entre volume absoluto e taxas e a sensibilidade municipal à agregação anual.
+A plataforma transforma 70 arquivos heterogêneos em um banco relacional consultável e uma interface com seis páginas oficiais, possibilitando examinar cobertura da Tríplice Viral, casos de sarampo, incidência e aplicações mensais. A implementação incorpora filtros, exportações, rastreabilidade e testes para apoiar consultas territoriais e temporais. Os exemplos evidenciam a distância da D2 em relação à meta, a diferença entre volume absoluto e taxas e a sensibilidade municipal à agregação anual.
 
 A contribuição é organizar dados verificáveis para análises territoriais no PET-Saúde Digital. Permanecem essenciais a validação dos indicadores e a avaliação com usuários. A interpretação deve distinguir cobertura administrativa de imunidade populacional, dados locais de balanços oficiais e associação ecológica de causalidade, respeitando o que o acervo e a avaliação atual permitem concluir.
 

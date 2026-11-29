@@ -1,8 +1,17 @@
 ARTIGO ATUALIZADO — REVISÃO DE 22/11/2026
 
+Atualização do modelo relacional: 29/11/2026, mantendo o recorte dos dados.
+Revisão textual de 29/11/2026: justificativa do marco de início do exantema,
+apresentação autônoma do trabalho no resumo, na metodologia, nos resultados
+e na conclusão, sem referências ao anteprojeto ou às avaliações do JEMS, e inclusão
+da perspectiva de mapeamento da cobertura por área de abrangência das UBS.
+Contextualização da OMS atualizada conforme a ficha de 27/11/2026: mais de
+60 milhões de mortes evitadas entre 2000 e 2025; acesso em 29/11/2026.
+O recorte dos dados integrados e da verificação do projeto permanece 22/11/2026.
+
 Arquivo para leitura: artigo.pdf (11 páginas, formato SBC).
 Fonte editável: artigo.tex.
-Referências: referencias.bib (13 entradas, com endereços verificados).
+Referências: referencias.bib (14 entradas, incluindo a nota de vigilância do sarampo).
 Gráficos e modelo: figuras/, em PDF vetorial e PNG.
 Dados das figuras e tabelas: dados/.
 Comparação com o anteprojeto e atendimento ao JEMS: comparacao_e_pareceres.csv.
@@ -21,15 +30,40 @@ O estilo sbc-template.sty e o arquivo sbc.bst são cópias dos fornecidos na pas
 Template_SBC/template-latex. Foram mantidos A4, coluna única, fonte Times de
 12 pontos, margens de 3,5/2,5/3 cm e ausência de numeração de páginas. O uso de
 Babel por importação de locale permite compilar também sem brazil.ldf instalado.
-As figuras são autorais, geradas do SQLite; não são capturas da interface.
+Os gráficos são autorais, gerados do SQLite; não são capturas da interface.
+O diagrama relacional reproduz o esquema do slide 5 do pitch em
+../apresentacao_progresso/pitch/, com cinco tabelas, todos os atributos,
+chaves PK/FK e quatro relações 1:N. A subseção 2.1 também descreve a chave
+composta de NOTIFICACAO_ANO_NOTIF, a visão VW_CRUZAMENTO e as duas tabelas
+adicionais de rastreabilidade e controle de qualidade.
 
-VALIDAÇÃO REALIZADA
+VALIDAÇÃO DA REVISÃO DE 22/11/2026
 - 82 testes existentes do projeto aprovados, incluindo as seis páginas e o cache.
 - Recontagem do banco e recálculo das séries, grupos e sensibilidade dos métodos.
 - Compilação do LaTeX/BibTeX, sem referências indefinidas, caracteres ausentes ou
   avisos de conteúdo excedendo as margens (overfull).
 - Conferência visual das páginas e dos gráficos do PDF.
 - Consulta às 13 fontes externas registradas em fontes_verificadas.csv.
+
+VALIDAÇÃO DA ATUALIZAÇÃO DO MODELO (29/11/2026)
+- Conferência dos 42 atributos das cinco tabelas com vacina_sarampo/schema.sql
+  e das quatro relações 1:N representadas no pitch.
+- Recompilação LaTeX/BibTeX, mantendo 11 páginas e sem referências indefinidas,
+  caracteres ausentes ou avisos de conteúdo excedendo as margens (overfull).
+- Conferência visual da nova figura e de sua disposição no artigo.
+
+VALIDAÇÃO DA REVISÃO TEXTUAL (29/11/2026)
+- Inclusão da Nota Técnica Conjunta nº 344/2025 para fundamentar o uso da data
+  de início do exantema, consultada em fonte oficial e registrada no CSV de fontes.
+- Conferência da perspectiva de mapeamento por UBS no slide 10 da exportação
+  apresentacao_pitch_google_slides.pdf.
+- Conferência do formato de referências com os arquivos SBC fornecidos;
+  o arquivo sbc.bst permanece idêntico ao template original.
+- Verificação das 14 chaves bibliográficas, todas citadas, e recompilação
+  LaTeX/BibTeX sem referências indefinidas ou conteúdo excedendo as margens.
+- Reformulação das menções ao anteprojeto e ao JEMS, incluindo a remoção dos
+  códigos de consultas CB/CA da tabela de funcionalidades, preservando os recursos.
+- Atualização da estimativa e das datas de publicação e consulta da ficha da OMS.
 
 COMO RECOMPILAR
 Na pasta deste artigo, executar:
@@ -42,6 +76,10 @@ Na raiz do repositório, após gerar o banco pelo ETL:
 Requer Python e Matplotlib. A biblioteca usada nesta revisão foi Matplotlib 3.11.2.
 O gerador abre db/projeto_sarampo_vacina.db somente para leitura e registra seu hash.
 O banco não é versionado; deve ser reconstruído a partir de dados/ quando necessário.
+
+Para regenerar somente o modelo relacional, sem acessar o banco, executar na raiz:
+    python -c 'from Entregas.artigo_atualizado.gerar_figuras import gerar_modelo_relacional; gerar_modelo_relacional()'
+Essa função salva figuras/modelo_relacional.pdf e figuras/modelo_relacional.png.
 
 LIMITAÇÕES QUE PERMANECEM EXPLÍCITAS NO ARTIGO
 - A média mensal e a razão das somas estão implementadas, mas sua equivalência

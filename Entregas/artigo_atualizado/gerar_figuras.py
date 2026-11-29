@@ -16,7 +16,7 @@ os.environ.setdefault("MPLCONFIGDIR", "/tmp/projetobd-matplotlib")
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import Rectangle
 from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 PASTA = Path(__file__).resolve().parent
@@ -42,6 +42,73 @@ def salvar(fig, nome):
     fig.savefig(PASTA / "figuras" / f"{nome}.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(PASTA / "figuras" / f"{nome}.png", bbox_inches="tight", pad_inches=0.04, dpi=220)
     plt.close(fig)
+
+
+def gerar_modelo_relacional():
+    """Reproduz as cinco tabelas do slide Esquema relacional do pitch.
+
+    Os atributos são os de apresentacao_progresso/pitch/apresentacao_pitch.tex;
+    as quebras de linha foram adaptadas à largura de uma página do artigo.
+    A figura independe do banco e pode ser regenerada isoladamente.
+    """
+    fig, ax = plt.subplots(figsize=(7.6, 4.55))
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+    ax.set(xlim=(0, 100), ylim=(91, 0))
+    ax.axis("off")
+
+    def tabela(x, y, largura, titulo, linhas, cor, fundo, texto_cabecalho="white"):
+        altura = 5.3 + 3.55 * len(linhas) + 1.6
+        ax.add_patch(Rectangle((x, y), largura, altura,
+                               linewidth=0.8, edgecolor=cor, facecolor=fundo))
+        ax.add_patch(Rectangle((x, y), largura, 5.3,
+                               linewidth=0, facecolor=cor))
+        ax.text(x + 1, y + 2.65, titulo, color=texto_cabecalho,
+                fontsize=8.5, weight="bold", va="center")
+        for i, linha in enumerate(linhas):
+            ax.text(x + 1, y + 7.3 + 3.55 * i, linha,
+                    fontsize=8.0, va="center")
+        return y + altura / 2
+
+    centro_localidade = tabela(0.5, 28, 31, "LOCALIDADE", [
+        "id_localidade (PK)",
+        "cod_ibge (UNIQUE)",
+        "nome_localidade",
+        "tipo_localidade (PAIS/UF/MUNICIPIO)",
+        "sigla_uf",
+        "regiao",
+    ], "#1f77b4", "#eef5ff")
+    destinos = []
+    destinos.append((tabela(45, 0.5, 54.5, "VACINACAO_ANUAL (2015–2026)", [
+        "id_vac_anual (PK), id_localidade (FK), ano",
+        "cobertura_d1, cobertura_d2",
+        "cobertura_d1_pond, cobertura_d2_pond",
+        "doses_d1, doses_d2, populacao_alvo_d1, populacao_alvo_d2",
+        "atingiu_meta_d1, atingiu_meta_d2",
+        "meses_cobertos, periodo_parcial, fonte",
+    ], "#ff7f0e", "#fff5eb", "black"), "possui"))
+    destinos.append((tabela(45, 30.5, 54.5, "VACINACAO_MENSAL (2023–2026)", [
+        "id_vac_mensal (PK), id_localidade (FK), ano, mes",
+        "dose (D1/D2), doses_aplicadas",
+        "cobertura_mensal, doses_pop_alvo, pop_alvo",
+    ], "#ff7f0e", "#fff5eb", "black"), "registra"))
+    destinos.append((tabela(45, 50, 54.5, "NOTIFICACAO_SARAMPO (2015–2026)", [
+        "id_notificacao (PK), id_localidade (FK)",
+        "ano (início do exantema), casos_inicio_exantema",
+        "populacao_ibge, incidencia_100k",
+        "populacao_estimada, periodo_parcial",
+    ], "#d62728", "#fdeeee"), "tem"))
+    destinos.append((tabela(45, 73, 54.5, "NOTIFICACAO_ANO_NOTIF [EXT]", [
+        "id_localidade (PK, FK), ano_notificacao (PK)",
+        "casos_notificados",
+    ], "#6c6c6c", "#f5f5f5"), "tem"))
+
+    ax.plot([31.5, 33.5], [centro_localidade] * 2, color="#444444", lw=0.8)
+    ax.plot([33.5, 33.5], [destinos[0][0], destinos[-1][0]], color="#444444", lw=0.8)
+    for y, rotulo in destinos:
+        ax.plot([33.5, 45], [y, y], color="#444444", lw=0.8)
+        ax.plot([43.8, 45, 43.8], [y - 1, y, y + 1], color="#444444", lw=0.8)
+        ax.text(39.25, y - 1.4, f"{rotulo} (1:N)", ha="center", va="bottom", fontsize=7.5)
+    salvar(fig, "modelo_relacional")
 
 
 def main():
@@ -128,27 +195,7 @@ def main():
     fig.subplots_adjust(left=0.24, right=0.99, bottom=0.14, top=0.85, wspace=0.16)
     salvar(fig, "casos_incidencia_2019")
 
-    fig, ax = plt.subplots(figsize=(6, 2.7))
-    ax.set(xlim=(0, 10), ylim=(0, 4.5))
-    ax.axis("off")
-
-    def caixa(x, y, w, h, titulo, texto, cor="#f5f7fa"):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.07", linewidth=0.8,
-                                   edgecolor="#64748b", facecolor=cor))
-        ax.text(x + w / 2, y + h - 0.28, titulo, ha="center", va="center", fontsize=9, weight="bold")
-        ax.text(x + w / 2, y + h / 2 - 0.1, texto, ha="center", va="center", fontsize=8, linespacing=1.4)
-
-    caixa(3.35, 3, 3.3, 1.3, "Localidade", "PK: id_localidade\nCódigo IBGE único · tipo · UF", "#edf4fb")
-    for x, titulo, texto in [(0.1, "Vacinação anual", "FK: localidade · ano\nD1/D2 · método\nPeríodo parcial"),
-                             (3.45, "Vacinação mensal", "FK: localidade\nAno · mês · dose\nAplicações · cobertura · alvo"),
-                             (6.8, "Sarampo anual", "FK: localidade · ano\nCasos · população\nIncidência")]:
-        caixa(x, 0.95, 3.1, 1.35, titulo, texto)
-        ax.annotate("", xy=(x + 1.55, 2.35), xytext=(5, 2.95),
-                    arrowprops=dict(arrowstyle="->", color="#64748b", linewidth=0.9))
-        ax.text(x + 1.75, 2.5, "1:N", fontsize=8, ha="center", bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
-    ax.text(5, 0.38, "Apoio: ano de notificação · manifesto de arquivos · log de qualidade",
-            fontsize=8.5, ha="center", va="center")
-    salvar(fig, "modelo_relacional")
+    gerar_modelo_relacional()
 
     sensibilidade = [dict(r) for r in con.execute("""
         SELECT ano, SUM((cobertura_d1>=95)!=(cobertura_d1_pond>=95)) AS mudam_d1,
