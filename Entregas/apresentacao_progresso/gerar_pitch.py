@@ -24,9 +24,9 @@ BUILD=Path('/tmp/projetobd-pitch/build')
 BUILD.mkdir(parents=True,exist_ok=True)
 SVG='http://www.w3.org/2000/svg'
 XLINK='http://www.w3.org/1999/xlink'
-TIMES=[20,45,30,35,30,35,35,30,40,0]
+TIMES=[20,45,30,25,20,25,30,35,30,40,0]
 TITLES=['Cobertura vacinal e incidência de sarampo no RS','Motivação e contexto',
-        'Objetivo do projeto','Etapas de tratamento e integração',
+        'Objetivo do projeto','Etapas de tratamento e integração','Esquema relacional',
         'Tecnologias utilizadas','Implementação do dashboard',
         'Cobertura da segunda dose em 2025','Validação e avaliação do dashboard',
         'Perspectivas futuras','Fontes e referências']
@@ -47,7 +47,7 @@ def strip_text(svg_path,page):
         for child in list(parent):
             if child.tag=='{'+SVG+'}use' and child.get('{'+XLINK+'}href','').startswith('#glyph'):
                 href=child.get('{'+XLINK+'}href','')
-                keep=2<=page<=9 and href.startswith('#glyph-0-')
+                keep=2<=page<len(TITLES) and href.startswith('#glyph-0-')
                 if not keep:
                     parent.remove(child)
     tree.write(svg_path,encoding='utf-8',xml_declaration=True)
@@ -70,11 +70,11 @@ def main():
     shutil.copyfile(pdf,OUT/pdf.name)
     run(['pdftohtml','-xml','-hidden','-nodrm','-i','-noroundcoord','-zoom','1',str(pdf),str(BUILD/'texto.xml')])
     pages=ET.parse(BUILD/'texto.xml').getroot().findall('page')
-    assert len(pages)==10
+    assert len(pages)==len(TITLES)==len(TIMES)
     src=(OUT/'apresentacao_pitch.tex').read_text()
     notes=['Tempo: 20 segundos. Apresentamos os resultados parciais do projeto sobre cobertura da vacina tríplice viral e incidência de sarampo no Rio Grande do Sul, desenvolvido no contexto do PET-Saúde Digital. O trabalho integra dados públicos em um dashboard de consulta territorial e temporal.']
     notes.extend(plain_tex(s) for s in re.findall(r'\\note\{(.*?)\}\s*\\end\{frame\}',src,re.S))
-    assert len(notes)==10
+    assert len(notes)==len(pages)
     assets=OUT/'fundos'
     assets.mkdir(exist_ok=True)
     fonts={}
@@ -128,7 +128,7 @@ def main():
     b.pdf(slides,BUILD/'pptx-previas.pdf')
     (OUT/'elementos_pitch.json').write_text(json.dumps(export,ensure_ascii=False,indent=2)+'\n')
     script=['PITCH DOS RESULTADOS PARCIAIS — 23/11/2026',
-            '9 slides para 5 minutos + 1 slide de referências para apoio.',
+            f'{len(slides)-1} slides para 5 minutos + 1 slide de referências para apoio.',
             'Recorte documental e computacional dos dados: 22/11/2026.\n']
     elapsed=0
     for i,(title,note,secs) in enumerate(zip(TITLES,notes,TIMES),1):
@@ -137,17 +137,20 @@ def main():
         elapsed=end
     assert elapsed==300
     (OUT/'roteiro_pitch.txt').write_text('\n'.join(script),encoding='utf-8')
-    sources=[P/'template_slides.txt',OUT/'beamerthemeInf.sty',OUT/'inf-logo-dark.pdf',OUT/'inf-logo-white.pdf',
+    sources=[P/'Template_slides_inf_ufrgs/main.tex',OUT/'beamerthemeInf.sty',OUT/'inf-logo-dark.pdf',OUT/'inf-logo-white.pdf',
              OUT/'apresentacao_pitch.tex',b.ARTIGO/'dados/serie_brasil_rs_poa.csv']
-    manifest=dict(slides=10,slides_pitch=9,slides_apoio=1,duracao_s=300,formato='16:9',
+    source_hashes={str(f.relative_to(P.parent)):sha(f) for f in sources}
+    source_hashes['../app/paginas/dados.py']=sha(P.parent.parent/'app/paginas/dados.py')
+    source_hashes['../vacina_sarampo/schema.sql']=sha(P.parent.parent/'vacina_sarampo/schema.sql')
+    manifest=dict(slides=len(slides),slides_pitch=len(slides)-1,slides_apoio=1,duracao_s=300,formato='16:9',
         recorte_dados='2026-11-22',data_apresentacao='2026-11-23',tema='Inf original fornecido pelo usuário',
         arquivo_tema_preservado=sha(OUT/'beamerthemeInf.sty')==sha(P/'Template_slides_inf_ufrgs/beamerthemeInf.sty'),
         requisitos=['motivação','objetivo','metodologia','tecnologias utilizadas','resultados parciais'],
-        texto_editavel=True,notas_pptx=10,pdf_principal='PDF Beamer com o tema e os logotipos originais',
+        texto_editavel=True,notas_pptx=len(notes),pdf_principal='PDF Beamer com o tema e os logotipos originais',
         pptx='Texto nativo com fallback Arial; figuras e decoração em fundos sem texto narrativo.',
-        sha256_fontes={str(f.relative_to(P.parent)):sha(f) for f in sources},
+        sha256_fontes=source_hashes,
         sha256_entregas={n:sha(OUT/n) for n in ['apresentacao_pitch.pdf','apresentacao_pitch.pptx','apresentacao_pitch.tex']})
     (OUT/'manifesto_pitch.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-    print('Pitch gerado: PDF Beamer, PPTX editável e roteiro, com 10 slides.')
+    print(f'Pitch gerado: PDF Beamer, PPTX editável e roteiro, com {len(slides)} slides.')
 if __name__=='__main__':main()
 

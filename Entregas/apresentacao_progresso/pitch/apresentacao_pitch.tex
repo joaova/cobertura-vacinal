@@ -23,6 +23,22 @@
 \hypersetup{pdftitle={Cobertura vacinal e sarampo: pitch dos resultados parciais},pdfauthor={Gabriel Eichelberger Fontaneli; João Villanova do Amaral; Rafaele Castagnara Alves}}
 \newcommand{\fonte}[1]{\vfill{\tiny\color{InfGray}#1\par}}
 \newcommand{\destaque}[1]{{\color{InfRed}\bfseries #1}}
+\definecolor{SchemaBlue}{HTML}{1F77B4}
+\definecolor{SchemaBlueLight}{HTML}{EEF5FF}
+\definecolor{SchemaOrange}{HTML}{FF7F0E}
+\definecolor{SchemaOrangeLight}{HTML}{FFF5EB}
+\definecolor{SchemaRed}{HTML}{D62728}
+\definecolor{SchemaRedLight}{HTML}{FDEEEE}
+\definecolor{SchemaGray}{HTML}{6C6C6C}
+\definecolor{SchemaGrayLight}{HTML}{F5F5F5}
+\newcommand{\schemaTable}[8]{%
+ \begin{scope}[shift={(#1,#2)}]
+  \draw[draw=#5,fill=#6,line width=.35pt] (0,0) rectangle (#3,#4);
+  \fill[#5] (0,0) rectangle (#3,22);
+  \node[schemaHeader] at (8,11) {#7};
+  \node[schemaFields] at (8,25) {#8};
+ \end{scope}%
+}
 \begin{document}
 \InfTitlePage
 
@@ -77,7 +93,56 @@
 \par\vspace{5mm}
 \textbf{70 arquivos}\quad|\quad\textbf{2015--2026}\quad|\quad\textbf{Hash e log de qualidade}
 \fonte{Exportação manual dos portais; ETL do acervo local. 2026 parcial: cobertura jan--ago; aplicações jan--out; vigilância atualizada em setembro.}
-\note{Tempo: 35 segundos. Utilizamos dados agregados, exportados manualmente dos portais. O ETL lê o acervo local, padroniza arquivos, códigos IBGE e períodos, e carrega o SQLite. As consultas integram localidade e ano. Hash dos arquivos e log de qualidade mantêm a rastreabilidade. A série cobre 2015 a 2026, mas 2026 é parcial e não deve ser comparado diretamente com anos completos.}
+\note{Tempo: 25 segundos. Usamos dados agregados exportados manualmente dos portais. O ETL padroniza arquivos, códigos IBGE e períodos e carrega o SQLite. Os hashes e o log de qualidade permitem rastrear a carga. A série vai de 2015 a 2026, com dados parciais em 2026.}
+\end{frame}
+
+\begin{frame}[t]{Esquema relacional}
+\vspace{2mm}
+\centering
+\begin{tikzpicture}[
+ x=.165mm,y=-.165mm,
+ schemaHeader/.style={anchor=west,font=\fontsize{7}{8}\selectfont\bfseries,
+                      text=white,inner sep=0pt},
+ schemaFields/.style={anchor=north west,align=left,font=\fontsize{6.55}{7.4}\selectfont,
+                      inner sep=0pt},
+ schemaRelation/.style={font=\fontsize{6}{7}\selectfont,inner sep=0pt},
+ schemaLine/.style={draw=black!75,line width=.45pt}
+]
+\draw[schemaLine] (266,170.5)--(282,170.5) (282,52.5)--(282,305.5);
+\foreach \y/\rotulo in {52.5/possui,150/registra,232/tem,305.5/tem} {
+ \draw[schemaLine] (282,\y)--(382,\y)
+   (373,\y)--(382,\y-4.6) (373,\y)--(382,\y+4.6);
+ \node[schemaRelation] at (332,\y-10) {\rotulo\ (1:N)};
+}
+\schemaTable{0}{105}{266}{131}{SchemaBlue}{SchemaBlueLight}{LOCALIDADE}{
+ \textbf{id\_localidade (PK)}\\
+ cod\_ibge (UNIQUE)\\
+ nome\_localidade\\
+ tipo\_localidade (PAIS/UF/MUNICIPIO)\\
+ sigla\_uf\\
+ regiao}
+\schemaTable{382}{0}{456}{105}{SchemaOrange}{SchemaOrangeLight}{\color{black}VACINACAO\_ANUAL (2015--2026)}{
+ \textbf{id\_vac\_anual (PK)}, id\_localidade (FK), ano\\
+ cobertura\_d1, cobertura\_d2, cobertura\_d1\_pond, cobertura\_d2\_pond\\
+ doses\_d1, doses\_d2, populacao\_alvo\_d1, populacao\_alvo\_d2\\
+ atingiu\_meta\_d1, atingiu\_meta\_d2\\
+ meses\_cobertos, periodo\_parcial, fonte}
+\schemaTable{382}{113}{456}{74}{SchemaOrange}{SchemaOrangeLight}{\color{black}VACINACAO\_MENSAL (2023--2026)}{
+ \textbf{id\_vac\_mensal (PK)}, id\_localidade (FK), ano, mes\\
+ dose (D1/D2), doses\_aplicadas\\
+ cobertura\_mensal, doses\_pop\_alvo, pop\_alvo}
+\schemaTable{382}{195}{456}{74}{SchemaRed}{SchemaRedLight}{NOTIFICACAO\_SARAMPO (2015--2026)}{
+ \textbf{id\_notificacao (PK)}, id\_localidade (FK), ano (início do exantema)\\
+ casos\_inicio\_exantema, populacao\_ibge, incidencia\_100k\\
+ populacao\_estimada, periodo\_parcial}
+\schemaTable{382}{277}{456}{57}{SchemaGray}{SchemaGrayLight}{NOTIFICACAO\_ANO\_NOTIF [EXT]}{
+ \textbf{id\_localidade (PK, FK)}, \textbf{ano\_notificacao (PK)}\\
+ casos\_notificados}
+\node[font=\fontsize{7}{8}\selectfont\bfseries,inner sep=0pt] at (419,356)
+ {VW\_CRUZAMENTO combina cobertura anual e casos por localidade e ano de início do exantema.};
+\end{tikzpicture}
+\fonte{3FN $\cdot$ SQLite \quad|\quad PK = chave primária $\cdot$ FK = chave estrangeira \quad|\quad Fonte: Streamlit, aba Modelo relacional.}
+\note{Tempo: 20 segundos. No SQLite, LOCALIDADE se relaciona de um para muitos com as duas tabelas de vacinação e as duas tabelas de casos. A visão VW\_CRUZAMENTO combina a cobertura anual com os casos por início do exantema na mesma localidade e no mesmo ano. A tabela por ano de notificação permite comparar os dois critérios de data.}
 \end{frame}
 
 \section{Tecnologias utilizadas}
@@ -95,7 +160,7 @@
 \item \textbf{Git / GitHub}: versionamento do projeto.
 \end{itemize}
 \fonte{Fonte: código-fonte e dependências do projeto. Implantação em nuvem e avaliação de desempenho com múltiplos usuários ainda pendentes.}
-\note{Tempo: 30 segundos. Python e pandas tratam os dados; openpyxl lê as planilhas. SQLite e SQL mantêm o banco e as consultas. Streamlit organiza a interface e Plotly fornece gráficos interativos. XlsxWriter exporta Excel, SciPy apoia a exploração, pytest verifica as regras e Git/GitHub versionam o projeto. O SQLite dispensa servidor dedicado na implementação local.}
+\note{Tempo: 25 segundos. Python e pandas tratam os dados e SQLite concentra o armazenamento e as consultas. Streamlit organiza a interface, Plotly gera os gráficos e XlsxWriter exporta Excel. SciPy apoia a exploração, pytest verifica as regras e Git/GitHub versionam o projeto.}
 \end{frame}
 
 \section{Resultados parciais}
@@ -113,7 +178,7 @@
 \end{columns}
 \vspace{3mm}\textbf{7 tabelas; 61.588 linhas; filtros e exportações CSV/Excel.}
 \fonte{Fonte: banco de dados e código-fonte do projeto. Verificação de 22/11/2026: 82 testes aprovados; avaliação com usuários pendente.}
-\note{Tempo: 35 segundos. O resultado de implementação é um fluxo completo, do acervo à consulta. Integramos 70 arquivos e os 497 municípios gaúchos em sete tabelas. São seis páginas oficiais com filtros, tabelas exportáveis e gráficos interativos. Os 82 testes aprovados na verificação documentada demonstram consistência com as regras implementadas; não substituem validação epidemiológica ou avaliação com usuários.}
+\note{Tempo: 30 segundos. O fluxo completo está implementado, do acervo à consulta. Integramos 70 arquivos e os 497 municípios gaúchos em sete tabelas. São seis páginas com filtros, tabelas exportáveis e gráficos interativos. A verificação documentada registra 82 testes aprovados para as regras implementadas.}
 \end{frame}
 
 \begin{frame}[t]{Cobertura da segunda dose em 2025}

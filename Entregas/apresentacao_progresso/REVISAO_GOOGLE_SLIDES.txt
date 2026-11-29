@@ -1,9 +1,10 @@
-PITCH ATUALIZADO — 23/11/2026
+PITCH ATUALIZADO — 24/11/2026
 
-Google Slides nativo na pasta ProjetoBD do Drive:
+Google Slides nativo na pasta UFRGS do Drive:
 https://docs.google.com/presentation/d/1hBjGzm6wJqCkPYCGYmQl4yv_Hbv_qToytr8AsK8hNWg/edit?usp=drivesdk
 
-10 slides em 16:9: 9 para o pitch de 5 minutos e 1 de referências.
+12 slides em 16:9, com 10 para o pitch de 5 minutos, 1 de referências e
+1 de acesso ao dashboard. Beamer e PowerPoint incluem o pitch e as referências.
 
 Alterações:
 - Fontes revisadas, sem citar apresentações anteriores.
@@ -15,18 +16,23 @@ Alterações:
 - Retirada do antigo slide 8 sobre agregação.
 - Novo slide de perspectivas: mapeamento por área de abrangência das UBS
   para identificar e acompanhar áreas e grupos com menor cobertura.
+- O slide 5 segue o diagrama da aba Modelo relacional do Streamlit. Mostra
+  LOCALIDADE e suas quatro relações 1:N, com as chaves e os atributos das
+  tabelas de vacinação anual, vacinação mensal e notificações por início do
+  exantema e por ano de notificação. A legenda identifica a visão VW_CRUZAMENTO.
 
 Arquivos locais em pitch/:
 - apresentacao_pitch.tex: fonte Beamer.
 - apresentacao_pitch.pdf: PDF Beamer.
-- apresentacao_pitch.pptx: apresentação editável usada na importação.
+- apresentacao_pitch.pptx: apresentação editável em PowerPoint.
 - apresentacao_pitch_google_slides.pdf: exportação da apresentação no Drive.
 - roteiro_pitch.txt: notas e tempos de fala atualizados.
 - manifesto_pitch.json: fontes, hashes e verificação.
 
 Geração local: python Entregas/apresentacao_progresso/gerar_pitch.py
 A geração local não sincroniza o Drive. O link e a verificação da última
-importação estão em google_slides.json.
+atualização estão em google_slides.json.
 
-Verificação: 10 slides revisados visualmente no PDF Beamer e na exportação
-nativa; textos editáveis e 10 notas conferidos; nenhum erro ou aviso estrutural.
+Verificação: esquema relacional conferido com o SQLite e revisado no PDF Beamer,
+na prévia do PowerPoint e na exportação nativa. O Google Slides tem 11 slides
+com notas e nenhum erro ou aviso estrutural.

@@ -3,19 +3,19 @@
   "titulo": "ProjetoBD — Pitch dos resultados parciais",
   "url": "https://docs.google.com/presentation/d/1hBjGzm6wJqCkPYCGYmQl4yv_Hbv_qToytr8AsK8hNWg/edit?usp=drivesdk",
   "mime_type": "application/vnd.google-apps.presentation",
-  "parent_folder_id": "1ZHpxeN4Dpa2foiUxCHKjYT4YSsYT9D5H",
-  "parent_folder_name": "ProjetoBD",
-  "slides": 10,
-  "textos_editaveis": 195,
-  "formas_nativas": 214,
+  "parent_folder_id": "1JvorOFC44QnUWi-SNm4BpMJSrrKBjEeY",
+  "parent_folder_name": "UFRGS",
+  "slides": 12,
+  "textos_editaveis": 208,
+  "formas_nativas": 247,
   "graficos_como_imagens": 1,
-  "slides_com_notas": 10,
-  "data": "2026-11-23",
-  "revisao_final": "Neg-JL2N5KYm1A",
-  "pdf_exportado_sha256": "0c3aa0d727ef8d0fce4e725df0d4181b77a01e74c58b8b28c46c62e86cbc0da1",
-  "pptx_local_sha256": "c93bd8d923d0c7e631b99a2652d1f0bb4e88cf2590cb594a4275d731c1c84ff1",
-  "atualizacao": "Motivação ampliada; foco em tríplice viral e incidência de sarampo; títulos objetivos; slide sobre agregação retirado; perspectivas por área de abrangência das UBS; fontes oficiais.",
-  "fundos_sem_texto_narrativo": 10,
+  "slides_com_notas": 11,
+  "data": "2026-11-24",
+  "revisao_final": "0XJlLEX1WK_91Q",
+  "pdf_exportado_sha256": "10f0d1c8189ea10601d4701be5a0a8434d572be814b7902969d0110e72b87bbd",
+  "pptx_local_sha256": "528a690df73958b9b2757a192b83e212a621623f49353e4bba62e077229b0d28",
+  "atualizacao": "Slide 5 alinhado ao modelo relacional do Streamlit, com cinco tabelas, quatro relações 1:N e a visão VW_CRUZAMENTO.",
+  "fundos_sem_texto_narrativo": 11,
   "arquivos_locais": {
     "pdf_beamer": "pitch/apresentacao_pitch.pdf",
     "pdf_google_slides": "pitch/apresentacao_pitch_google_slides.pdf",
@@ -23,5 +23,5 @@
     "fonte_latex": "pitch/apresentacao_pitch.tex",
     "roteiro": "pitch/roteiro_pitch.txt"
   },
-  "verificacao": "10 slides revisados visualmente no Beamer e na exportação nativa; textos, notas e conteúdo conferidos; nenhum erro ou aviso estrutural."
+  "verificacao": "12 slides conferidos na exportação nativa, com o slide 5 editável, 11 slides com notas e nenhum erro ou aviso estrutural."
 }
