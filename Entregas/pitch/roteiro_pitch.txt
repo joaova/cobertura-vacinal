@@ -1,47 +1,64 @@
-PITCH DOS RESULTADOS PARCIAIS — 23/11/2026
-10 slides para 5 minutos + 1 slide de referências para apoio.
-Recorte documental e computacional dos dados: 22/11/2026.
+APRESENTAÇÃO FINAL — BANCO DE DADOS (17/12/2026)
+13 slides + demonstração guiada da plataforma = 15 minutos totais (~8 min de slides + ~5–6 min de demonstração + ~1–2 min de fechamento).
+Plataforma publicada: https://cobertura-vacinal.streamlit.app/
 
 01. Cobertura vacinal e incidência de sarampo no RS
 0:00–0:20 (20s)
-Tempo: 20 segundos. Apresentamos os resultados parciais do projeto sobre cobertura da vacina tríplice viral e incidência de sarampo no Rio Grande do Sul, desenvolvido no contexto do PET-Saúde Digital. O trabalho integra dados públicos em um dashboard de consulta territorial e temporal.
+Apresentação final da disciplina de Banco de Dados sobre cobertura da vacina Tríplice Viral e incidência de sarampo no Rio Grande do Sul, desenvolvida no contexto do PET-Saúde Digital. O trabalho integra 70 arquivos públicos em um banco SQLite e uma plataforma web publicada.
 
 02. Motivação e contexto
-0:20–1:05 (45s)
-Tempo: 45 segundos. O Brasil perdeu o status de eliminação do sarampo em 2019, após a retomada da transmissão endêmica, e foi recertificado em 2024. Manter a eliminação exige acompanhamento da vacinação. A resistência à vacinação, incluindo hesitação e recusa, e a desinformação são desafios para a adesão. Médias regionais podem ocultar diferenças locais. Os dados de vacinação e sarampo estão em fontes distintas; integrá-los permite consultas territoriais por preceptores e equipes de UBS no PET-Saúde Digital.
+0:20–1:20 (1 min)
+O Brasil perdeu o status de eliminação do sarampo em 2019 após a retomada da transmissão endêmica e recuperou a certificação em 2024. Manter a eliminação exige acompanhar de perto a meta de 95% de cobertura com duas doses da Tríplice Viral. Estudos mostram queda nas coberturas infantis a partir de 2016 — associada à hesitação vacinal (Sato, 2018; Domingues et al., 2020) — e forte heterogeneidade municipal (Arroyo et al., 2020). Como médias estaduais ocultam bolsões locais de suscetíveis e os dados estão espalhados em portais diferentes, integrá-los apoia preceptores e equipes das UBS no PET-Saúde Digital.
 
 03. Objetivo do projeto
-1:05–1:35 (30s)
-Tempo: 30 segundos. O objetivo é integrar dados públicos de cobertura da vacina tríplice viral e incidência de sarampo, permitindo a análise conjunta por território e período. O foco está na vacinação e na ocorrência da doença; os dados populacionais dão suporte ao cálculo da incidência. Brasil e UFs oferecem contexto, enquanto os 497 municípios do RS têm detalhamento local. O apoio às equipes de saúde ainda será avaliado em uso real.
+1:20–2:05 (45s)
+Nosso objetivo é integrar dados públicos de cobertura vacinal (D1 e D2), doses mensais, notificações de sarampo por ano de início do exantema (critério da Nota Técnica Conjunta 344/2025) e população IBGE em uma plataforma reprodutível. Brasil e 27 UFs fornecem contexto, enquanto os 497 municípios do RS têm detalhamento local, com exportação de tabelas, gráficos e fichas municipais — sempre com leitura descritiva, sem inferência causal.
 
-04. Etapas de tratamento e integração
-1:35–2:00 (25s)
-Tempo: 25 segundos. Usamos dados agregados exportados manualmente dos portais. O ETL padroniza arquivos, códigos IBGE e períodos e carrega o SQLite. Os hashes e o log de qualidade permitem rastrear a carga. A série vai de 2015 a 2026, com dados parciais em 2026.
+04. Etapas de tratamento e integração (ETL)
+2:05–3:05 (1 min)
+O pipeline ETL lê 70 arquivos heterogêneos (2015–2026): CSVs em latin1 com vírgula decimal do TABNET, planilhas XLSX do SEIDIGI com três linhas de cabeçalho mesclado, matrizes do SINAN e população IBGE via Base dos Dados. Padroniza códigos IBGE de 7 para 6 dígitos, deduplica o total do RS e registra SHA-256 de cada arquivo e ocorrências no log de qualidade. Em 2026 os dados são parciais (cobertura jan–ago, doses jan–out, vigilância até set) e a população replica 2025.
 
 05. Esquema relacional
-2:00–2:20 (20s)
-Tempo: 20 segundos. No SQLite, LOCALIDADE se relaciona de um para muitos com as duas tabelas de vacinação e as duas tabelas de casos. A visão VW_CRUZAMENTO combina a cobertura anual com os casos por início do exantema na mesma localidade e no mesmo ano. A tabela por ano de notificação permite comparar os dois critérios de data.
+3:05–4:20 (1 min 15s)
+No SQLite, LOCALIDADE (525 registros) centraliza o cadastro territorial e se relaciona 1:N com VACINACAO_ANUAL (6.300), VACINACAO_MENSAL (48.208), NOTIFICACAO_SARAMPO (6.300) e a extensão NOTIFICACAO_ANO_NOTIF (157). Somadas às tabelas FONTE_ARQUIVO (70) e LOG_QUALIDADE (28), temos 7 tabelas e 61.588 linhas (~4,3 MB). A visão VW_CRUZAMENTO une cobertura anual e casos por localidade e ano de início do exantema. Por materializar indicadores derivados e manter sigla_uf -> regiao em LOCALIDADE, não afirmamos 3FN estrita.
 
 06. Tecnologias utilizadas
-2:20–2:45 (25s)
-Tempo: 25 segundos. Python e pandas tratam os dados e SQLite concentra o armazenamento e as consultas. Streamlit organiza a interface, Plotly gera os gráficos e XlsxWriter exporta Excel. SciPy apoia a exploração, pytest verifica as regras e Git/GitHub versionam o projeto.
+4:20–5:05 (45s)
+Python e pandas fazem o ETL; SQLite concentra o armazenamento e as consultas parametrizadas; Streamlit e Plotly entregam a interface interativa; openpyxl e XlsxWriter leem e exportam planilhas; SciPy apoia a exploração estatística; pytest valida 84 testes automatizados; e o Streamlit Community Cloud hospeda a aplicação publicamente, gerando o SQLite automaticamente no startup com escrita atômica e abrindo-o em modo somente leitura.
 
-07. Implementação do dashboard
-2:45–3:15 (30s)
-Tempo: 30 segundos. O fluxo completo está implementado, do acervo à consulta. Integramos 70 arquivos e os 497 municípios gaúchos em sete tabelas. São seis páginas com filtros, tabelas exportáveis e gráficos interativos. A verificação documentada registra 82 testes aprovados para as regras implementadas.
+07. Implementação da plataforma
+5:05–5:50 (45s)
+Resumo do que foi entregue: 70 arquivos integrados, 497 municípios do RS, 6 páginas funcionais e 84 testes aprovados. Todas as páginas oferecem filtros dinâmicos, avisos metodológicos, exportações (CSV, Excel, PNG e HTML) e visualização da consulta SQL correspondente.
 
-08. Cobertura da segunda dose em 2025
-3:15–3:50 (35s)
-Tempo: 35 segundos. No acervo de 2025, a cobertura da segunda dose foi 78,72% no Brasil, 84,62% no RS e 77,47% em Porto Alegre. Os três ficam abaixo da referência de 95%. A distância em Porto Alegre é de 17,53 pontos percentuais. Esses indicadores administrativos não medem diretamente a imunidade e ainda precisam de validação em relação à cobertura anual oficial.
+08. Resultados: cobertura histórica D1 e D2 (2015–2026)
+5:50–6:50 (1 min)
+Na série histórica de 2015 a 2026, a segunda dose (D2) fica abaixo da meta de 95% em todos os 11 anos completos para Brasil, RS e Porto Alegre. Em 2025, último ano completo, a D2 ficou em 78,72% no Brasil, 84,62% no RS e 77,47% em Porto Alegre (17,53 pontos percentuais abaixo da meta). A linha vertical marca a mudança de fonte em 2023 (TABNET para SEIDIGI) e a faixa cinza destaca 2026 parcial.
 
-09. Validação e avaliação do dashboard
-3:50–4:20 (30s)
-Tempo: 30 segundos. A integração e a interface estão implementadas. Os próximos passos são validar os indicadores, reconciliar os casos com balanços oficiais, revisar o ranking acumulado de incidência e avaliar tarefas com preceptores. A publicação em nuvem também está pendente. Ainda não há resultados de satisfação, usabilidade ou impacto no serviço.
+09. Resultados: casos × incidência (2019)
+6:50–7:50 (1 min)
+Mostrar por que é essencial combinar número absoluto de casos e incidência por 100 mil habitantes: em 2019 no RS, Carlos Gomes teve 1 único caso em 1.377 habitantes, gerando taxa de 72,62/100 mil, enquanto Porto Alegre teve 22 casos e taxa de 1,48/100 mil.
 
-10. Perspectivas futuras
-4:20–5:00 (40s)
-Tempo: 40 segundos. A perspectiva futura é passar do detalhamento municipal para as áreas de abrangência de cada UBS. Com dados compatíveis e territórios delimitados, o dashboard poderá mapear a cobertura, identificar áreas e grupos com menor cobertura e acompanhar sua evolução. A intenção é apoiar as equipes no planejamento de ações locais de vacinação. Essa funcionalidade ainda não está implementada e depende de acesso a dados com detalhamento territorial adequado e da validação com os serviços.
+[DEMONSTRAÇÃO AO VIVO DA PLATAFORMA — 5 min (7:50–12:50)]
+Trocar para o navegador em https://cobertura-vacinal.streamlit.app/:
+1) Visão geral (30s): KPIs de 2025, gráfico D1/D2 × casos e alternância do método de cobertura na sidebar.
+2) Cobertura vacinal (1 min): aba CB4 (Municípios do RS na meta), filtro "Abaixo da meta", busca por município e expander "Ver consulta SQL".
+3) Casos e incidência (1 min): ranking de 2019 (Carlos Gomes vs. Porto Alegre) e modo "Acumulado no intervalo" (2018–2020).
+4) Cobertura × sarampo (1 min): aba "Relação exploratória" (RS por município, D2, 2019, pop. mín. 5.000) + bloco "Contexto epidemiológico" vs. balanço oficial do MS.
+5) Ficha do município (45s): Porto Alegre, série anual, doses mensais por ano e download em Excel (2 abas).
+6) Dados e metodologia (45s): Manifesto SHA-256, Modelo relacional, Log de qualidade e Consultas SQL.
 
-11. Fontes e referências
-5:00–5:00 (0s)
-Slide de apoio, fora do tempo do pitch. As fontes oficiais fundamentam o contexto epidemiológico, a meta vacinal, a hesitação e a origem dos dados. Os valores exibidos podem ser conferidos nos CSVs do projeto. Nenhuma versão anterior da apresentação é utilizada como fonte. O tema Inf e os logotipos fornecidos foram preservados.
+10. Pendências e limites de interpretação
+12:50–13:50 (1 min)
+Retomando os slides: destacar o que permanece pendente (validação epidemiológica dos métodos anuais e sentinelas 10^-6, reconciliação dos totais de casos com balanços revisados do MS e avaliação de usabilidade com preceptores das UBS) e reforçar os limites conceituais (cobertura administrativa != imunidade real; relação ecológica != causalidade).
+
+11. Perspectivas futuras
+13:50–14:30 (40s)
+Como evolução futura, propomos passar do nível municipal para o mapeamento por área de abrangência de cada UBS, identificando áreas e grupos com menor cobertura para apoiar ações locais de vacinação — mediante dados territoriais compatíveis e validação com as equipes.
+
+12. Fontes e referências
+14:30–14:45 (15s)
+Reforçar que as referências completas com URLs e DOIs estão documentadas no artigo.
+
+13. Acesso à plataforma (QR code — encerramento)
+14:45–15:00 (15s)
+Agradecer à professora e deixar em tela o QR code e o link https://cobertura-vacinal.streamlit.app/ para acesso direto.

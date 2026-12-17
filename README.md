@@ -13,8 +13,8 @@ O [artigo em formato SBC](Entregas/artigo/artigo.pdf) descreve a implementação
 os resultados e as limitações metodológicas. O [fonte LaTeX](Entregas/artigo/artigo.tex),
 as referências verificadas e os dados das figuras estão na mesma pasta.
 
-Os [slides da apresentação (pitch)](Entregas/pitch/pitch_final.pdf) estão em `Entregas/pitch/`,
-juntamente com o fonte Beamer (`apresentacao_pitch.tex`), a versão editável (`apresentacao_pitch.pptx`) e o roteiro (`roteiro_pitch.txt`).
+Os [slides da apresentação final](Entregas/pitch/pitch_final.pdf) estão em `Entregas/pitch/`,
+juntamente com o fonte Beamer (`apresentacao_pitch.tex`), o QR code (`qr-cobertura-vacinal.png`) e o roteiro de 15 minutos (`roteiro_pitch.txt`).
 
 Requer **Python 3.12+** (verificado em 3.14.10).
 

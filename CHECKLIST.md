@@ -23,9 +23,9 @@
 - [x] **Artigo — Compilação e verificação:** recompilar `artigo.pdf` com `pdflatex` + `bibtex` sem erros nem referências indefinidas e rodar toda a suíte `pytest`.
 
 ### 3. Correções nos slides (`pitch_final.pdf`)
-- [ ] Corrigir a afirmação incorreta de que o banco de dados está na **3FN** (revisar também menções equivalentes em outros materiais, se aplicável).
-- [ ] Revisar os slides em busca de outros eventuais erros ou inconsistências com o artigo e com o banco atual.
-- [ ] Gerar novo QR code apontando para a URL pública do Streamlit e substituir o QR code antigo (que apontava para rede local).
+- [x] Corrigir a afirmação incorreta de que o banco de dados está na **3FN** (atualizado nos slides, no Streamlit, em `schema.sql` e no `README.md`).
+- [x] Revisar os slides em busca de outros eventuais erros ou inconsistências com o artigo e com o banco atual (adaptado para apresentação final de 15 min com demonstração, 14 slides, backup preservado em `Entregas/pitch/pitch_anterior_backup.pdf`).
+- [x] Gerar novo QR code apontando para a URL pública do Streamlit (`https://cobertura-vacinal.streamlit.app/`) e substituir o QR code antigo (que apontava para rede local).
 
 ### 4. Apresentação final
 - [ ] Gravar o vídeo da apresentação final usando os slides atualizados e o app publicado.
