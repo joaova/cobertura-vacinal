@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import io
+import os
 import sys
+import threading
 from pathlib import Path
 
 import pandas as pd
@@ -63,11 +65,29 @@ def metodo_atual() -> str:
     return st.session_state.get("metodo_cobertura", "media_mensal")
 
 
+_LOCK_BANCO = threading.Lock()
+
+
 def exige_banco() -> None:
-    if not config.CAMINHO_DB.exists():
-        st.error("Banco de dados não encontrado. Gere-o executando no terminal:")
-        st.code("python -m vacina_sarampo.etl", language="bash")
-        st.stop()
+    caminho = config.CAMINHO_DB
+    if caminho.exists():
+        return
+    with st.spinner("Preparando o banco de dados na primeira inicialização (~15 s)..."):
+        with _LOCK_BANCO:
+            if caminho.exists():
+                return
+            caminho_tmp = caminho.with_name(f"{caminho.name}.tmp")
+            try:
+                from vacina_sarampo.etl import carga
+
+                carga.construir_banco(caminho_db=caminho_tmp, verbose=False)
+                os.replace(caminho_tmp, caminho)
+            except Exception as exc:
+                if caminho_tmp.exists():
+                    caminho_tmp.unlink()
+                st.error(f"Não foi possível gerar o banco de dados automaticamente: {exc}")
+                st.code("python -m vacina_sarampo.etl", language="bash")
+                st.stop()
 
 
 def rotulo_localidade(row) -> str:

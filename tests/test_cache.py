@@ -58,3 +58,27 @@ def test_cache_renova_consultas_catalogo_e_conexao(tmp_path, monkeypatch, substi
         c.q.clear()
         c.mapa_localidades.clear()
         c._conexao.clear()
+
+
+def test_exige_banco_gera_automaticamente_quando_ausente(tmp_path, monkeypatch):
+    caminho = tmp_path / "db" / "auto.db"
+    monkeypatch.setattr(c.config, "CAMINHO_DB", caminho)
+    chamadas = []
+
+    def fake_construir_banco(caminho_db, verbose=True):
+        chamadas.append((caminho_db, verbose))
+        caminho_db.parent.mkdir(parents=True, exist_ok=True)
+        criar_banco(caminho_db, "Auto", 95)
+        return caminho_db
+
+    from vacina_sarampo.etl import carga
+
+    monkeypatch.setattr(carga, "construir_banco", fake_construir_banco)
+    c.exige_banco()
+    assert caminho.exists()
+    assert len(chamadas) == 1
+    assert chamadas[0][1] is False
+    assert not caminho.with_name(f"{caminho.name}.tmp").exists()
+    # Segunda chamada não deve disparar o ETL novamente.
+    c.exige_banco()
+    assert len(chamadas) == 1
