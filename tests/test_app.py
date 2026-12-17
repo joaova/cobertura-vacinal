@@ -160,3 +160,31 @@ def test_municipio_sem_dado_no_tabnet():
     at.selectbox(key="mun_sel").set_value("431795").run()  # Santo Expedito do Sul
     at.selectbox(key="mun_ano").set_value(2015).run()
     assert not at.exception, [e.value for e in at.exception]
+
+
+def test_casos_acumulado_usa_populacao_do_intervalo_completo():
+    from vacina_sarampo import consultas
+
+    at = AppTest.from_file(str(DIR / "casos.py"), default_timeout=90).run()
+    at.radio(key="cb3_modo").set_value("Acumulado no intervalo").run()
+    assert not at.exception, [e.value for e in at.exception]
+    tabela = at.dataframe[0].value.set_index("Localidade")
+    # Carlos Gomes teve 1 caso em 2019 e 0 em 2018 e 2020; no intervalo 2018-2020,
+    # a população exibida deve ser a de 2020 (último ano selecionado), e a incidência
+    # acumulada deve usar a população média de 2018-2020.
+    con = consultas.conectar(config.CAMINHO_DB)
+    try:
+        rows = con.execute(
+            "SELECT ano, casos_inicio_exantema, populacao_ibge FROM NOTIFICACAO_SARAMPO n "
+            "JOIN LOCALIDADE l USING(id_localidade) "
+            "WHERE l.nome_localidade = 'Carlos Gomes' AND ano BETWEEN 2018 AND 2020 ORDER BY ano"
+        ).fetchall()
+    finally:
+        con.close()
+    pop_2020 = rows[-1][2]
+    pop_media = sum(r[2] for r in rows) / len(rows)
+    casos_total = sum(r[1] for r in rows)
+    cg = tabela.loc["Carlos Gomes"]
+    assert int(cg["População IBGE"]) == pop_2020
+    assert int(cg["Casos (início do exantema)"]) == casos_total
+    assert cg["Incidência /100 mil"] == round(casos_total / pop_media * 100_000.0, 2)

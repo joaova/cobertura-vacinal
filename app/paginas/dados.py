@@ -43,7 +43,12 @@ quando a própria fonte a informa (planilhas do SEIDIGI: coluna *Data Extração
 
 # ------------------------------------------------------------------ modelo
 with aba[1]:
-    st.markdown("Modelo em **3FN** (SQLite). Colunas marcadas com `[EXT]` em `schema.sql` são extensões em relação ao artigo.")
+    st.markdown(
+        "Modelo relacional (SQLite) com separação entre cadastro territorial e observações anuais/mensais. "
+        "Indicadores derivados (incidência, coberturas e metas) são materializados e `LOCALIDADE` mantém `regiao` "
+        "por conveniência de consulta, não se afirmando 3FN estrita. Colunas marcadas com `[EXT]` em `schema.sql` "
+        "são extensões em relação ao anteprojeto."
+    )
     dot = """
 digraph ER {
   rankdir=LR; nodesep=0.5; ranksep=1.1;

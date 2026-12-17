@@ -1,4 +1,5 @@
--- Esquema relacional (3FN) do banco projeto_sarampo_vacina.db
+-- Esquema relacional do banco projeto_sarampo_vacina.db
+-- (cadastro separado das observações; indicadores derivados materializados — não 3FN estrita)
 -- Baseado no modelo do artigo anteprojeto (Figura 1 / Tabela 2), com extensões
 -- marcadas como [EXT] para rastreabilidade das fontes e sinalização de limitações.
 

@@ -1,4 +1,4 @@
-# Dependências diretas do projeto (testado em Python 3.12.16 / SQLite 3)
+# Dependências diretas do projeto (compatível com Python 3.12+; verificado em 3.14.10 / SQLite 3)
 # Para o snapshot completo com dependências transitivas, veja requirements-lock.txt.
 pandas==3.1.1
 numpy==2.5.5

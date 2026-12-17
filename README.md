@@ -1,30 +1,22 @@
-# Cobertura vacinal da Tríplice Viral × sarampo — versão inicial
+# Cobertura vacinal da Tríplice Viral × sarampo
 
 Plataforma interativa (Python + SQLite + Streamlit/Plotly) que unifica bases públicas de **imunização**
 (TABNET/SI-PNI 2015–2022 e SEIDIGI/DEMAS 2023–2026), **vigilância** (SINAN, casos de sarampo por ano de início do
 exantema) e **população** (IBGE) para acompanhar a cobertura da 1ª e 2ª doses, as doses aplicadas e a incidência de
 sarampo no **Brasil, nas 27 UFs e nos 497 municípios do RS** (com destaque para Porto Alegre).
-Implementa o que foi definido no artigo anteprojeto (`Entregas/artigo_anteprojeto.pdf`) e incorpora as sugestões
-das cinco avaliações recebidas (ver [Avaliações → o que foi feito](#avaliações--o-que-foi-feito)).
+
+**Acesso online:** https://cobertura-vacinal.streamlit.app/
 
 ## Como executar
 
-O [artigo atualizado em formato SBC](Entregas/artigo_atualizado/artigo.pdf) descreve a implementação atual,
-os resultados e as limitações metodológicas. O [fonte LaTeX](Entregas/artigo_atualizado/artigo.tex),
+O [artigo em formato SBC](Entregas/artigo/artigo.pdf) descreve a implementação atual,
+os resultados e as limitações metodológicas. O [fonte LaTeX](Entregas/artigo/artigo.tex),
 as referências verificadas e os dados das figuras estão na mesma pasta.
 
-Os [slides de apresentação do progresso](Entregas/apresentacao_progresso/apresentacao_progresso.pdf)
-também estão disponíveis em [PowerPoint editável](Entregas/apresentacao_progresso/apresentacao_progresso.pptx),
-com [roteiro de fala](Entregas/apresentacao_progresso/roteiro_apresentacao.txt) para cerca de 12–15 minutos.
+Os [slides da apresentação (pitch)](Entregas/pitch/pitch_final.pdf) estão em `Entregas/pitch/`,
+juntamente com o fonte Beamer (`apresentacao_pitch.tex`), a versão editável (`apresentacao_pitch.pptx`) e o roteiro (`roteiro_pitch.txt`).
 
-A [apresentação revisada do dashboard no Google Slides](https://docs.google.com/presentation/d/12mHlmvi2--IQCYzjJJPI0kV1SruTafBgSL8rPvp1Fls/edit)
-está na pasta ProjetoBD do Drive, com 21 slides. Essa versão amplia a introdução sobre vacinação,
-explica as tecnologias e o fluxo dos dados e apresenta as páginas, os filtros e as exportações do aplicativo. As cópias em
-[PDF](Entregas/apresentacao_progresso/apresentacao_dashboard_revisada.pdf) e
-[PPTX](Entregas/apresentacao_progresso/apresentacao_dashboard_revisada.pptx), com
-[roteiro revisado](Entregas/apresentacao_progresso/roteiro_dashboard_revisado.txt), estão no repositório.
-
-Requer **Python 3.11+** (testado com 3.12).
+Requer **Python 3.12+** (verificado em 3.14.10).
 
 ```bash
 python -m venv .venv
@@ -41,10 +33,10 @@ O banco `db/projeto_sarampo_vacina.db` é gerado a partir de `dados/` e não é 
 
 ```
 dados/                      arquivos brutos (70 arquivos de 4 fontes) — não alterados
-Entregas/                   artigo anteprojeto, avaliações e templates
+Entregas/                   artigo final (artigo/) e apresentação pitch (pitch/)
 vacina_sarampo/
   config.py                 caminhos, constantes (meta 95%, UFs, regiões)
-  schema.sql                esquema relacional em 3FN (+ visão VW_CRUZAMENTO)
+  schema.sql                esquema relacional (+ visão VW_CRUZAMENTO)
   etl/extratores.py         leitura/limpeza de cada tipo de arquivo (CSV latin1, XLSX com cabeçalho mesclado, matrizes TABNET)
   etl/carga.py              transformação, cálculo da cobertura/incidência e carga no SQLite
   consultas.py              consultas SQL CB1–CB4, CA1–CA2 e extensões
@@ -129,5 +121,5 @@ Desvios/extensões em relação ao artigo (marcados `[EXT]` em `schema.sql`):
 - Só o RS tem detalhamento municipal; doses absolutas só existem a partir de 2023.
 - 2026 é parcial (cobertura até ago/2026, doses até out/2026, casos até set/2026). A população de 2026 replica 2025.
 - A análise cobertura × incidência é descritiva/ecológica, sem ajuste de dependência entre anos; surtos concentrados (SP/2019) pesam muito.
-- Evoluções: estimativa (rotulada) de doses 2015–2022, mapa coroplético do RS (requer malha municipal), hospedagem (Streamlit Community Cloud) e
+- Evoluções: estimativa (rotulada) de doses 2015–2022, mapa coroplético do RS (requer malha municipal) e
   coleta automatizada dos dados.

@@ -1,6 +1,6 @@
 """Gera figuras vetoriais e dados do artigo a partir do SQLite, somente para leitura.
 
-Executar com Python e Matplotlib: python Entregas/artigo_atualizado/gerar_figuras.py
+Executar com Python e Matplotlib: python Entregas/artigo/gerar_figuras.py
 Não é necessário iniciar o Streamlit. O banco deve ter sido gerado pelo ETL do projeto.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ def salvar(fig, nome):
 def gerar_modelo_relacional():
     """Reproduz as cinco tabelas do slide Esquema relacional do pitch.
 
-    Os atributos são os de apresentacao_progresso/pitch/apresentacao_pitch.tex;
+    Os atributos são os de Entregas/pitch/apresentacao_pitch.tex;
     as quebras de linha foram adaptadas à largura de uma página do artigo.
     A figura independe do banco e pode ser regenerada isoladamente.
     """

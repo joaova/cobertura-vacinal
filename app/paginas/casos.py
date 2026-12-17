@@ -29,20 +29,23 @@ pop_min = g2.number_input("População mínima", 0, 20_000_000, 0, step=1000, ke
 ordem = g3.radio("Ordenar por", ["Incidência", "Casos"], horizontal=True, key="cb3_ord")
 topn = g4.slider("Mostrar as N primeiras", 5, 60, 20, key="cb3_top")
 
-df = c.dados("cb3_ranking_casos", tipo=nivel, ano_ini=ini, ano_fim=fim, min_casos=1)
+acumulado = modo == "Acumulado no intervalo" and ini != fim
+df = c.dados("cb3_ranking_casos", tipo=nivel, ano_ini=ini, ano_fim=fim, min_casos=0 if acumulado else 1)
 if nivel == "UF":
     regioes = st.multiselect("Regiões", ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"],
                              default=["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"], key="cb3_reg")
     uf_reg = c.localidades().set_index("cod_ibge")["regiao"]
     df = df[df.cod_ibge.map(uf_reg).isin(regioes)]
 
-if modo == "Acumulado no intervalo" and ini != fim:
-    # incidência acumulada = soma das incidências anuais (casos_t / pop_t) no intervalo;
-    # ordena por ano antes para pegar a população do ano mais recente do intervalo
+if acumulado:
+    # Mantém todos os anos do intervalo (inclusive anos sem casos) para usar a população média
+    # do período no denominador da incidência acumulada e a população do último ano selecionado.
     agg = (df.sort_values("ano").groupby(["cod_ibge", "nome_localidade", "sigla_uf"], as_index=False)
-           .agg(casos_inicio_exantema=("casos_inicio_exantema", "sum"), incidencia_100k=("incidencia_100k", "sum"),
+           .agg(casos_inicio_exantema=("casos_inicio_exantema", "sum"),
+                pop_media=("populacao_ibge", "mean"),
                 populacao_ibge=("populacao_ibge", "last")))
-    df = agg.assign(ano=f"{ini}–{fim}")
+    agg["incidencia_100k"] = (agg["casos_inicio_exantema"] / agg["pop_media"]) * 100_000.0
+    df = agg.drop(columns=["pop_media"]).assign(ano=f"{ini}–{fim}")
 else:
     df = df.assign(ano=df["ano"].astype(str))
 
@@ -73,6 +76,9 @@ else:
     c.mostrar_figura(fig, "cb3_casos_incidencia", "cb3", altura=max(420, 24 * len(d) + 130))
     if ini <= config.ANO_FINAL <= fim:
         st.warning(c.AVISOS["parcial"])
+    if acumulado:
+        st.caption(f"No modo acumulado ({ini}–{fim}), a incidência corresponde ao total de casos dividido pela "
+                   f"população média do intervalo (× 100 mil), e a coluna População IBGE exibe o ano final ({fim}).")
 
     tab = df.rename(columns={"cod_ibge": "Cód. IBGE", "nome_localidade": "Localidade", "sigla_uf": "UF",
                              "ano": "Ano", "casos_inicio_exantema": "Casos (início do exantema)",

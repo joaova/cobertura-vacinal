@@ -19,7 +19,7 @@ import gerar_apresentacao as b
 from PIL import ImageFont
 
 P=Path(__file__).resolve().parent
-OUT=P/'pitch'
+OUT=P
 BUILD=Path('/tmp/projetobd-pitch/build')
 BUILD.mkdir(parents=True,exist_ok=True)
 SVG='http://www.w3.org/2000/svg'

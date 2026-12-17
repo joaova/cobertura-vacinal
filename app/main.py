@@ -48,7 +48,7 @@ with st.sidebar:
              "Em 2023–2026 o painel SEIDIGI só entrega valores mensais.",
     )
     st.divider()
-    st.caption("Projeto de Banco de Dados · INF/UFRGS · versão inicial. "
+    st.caption("Projeto de Banco de Dados · INF/UFRGS. "
                "Dados: TABNET/SI-PNI, SEIDIGI/DEMAS, SINAN, IBGE.")
 
 pg.run()

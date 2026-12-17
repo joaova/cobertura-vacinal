@@ -26,7 +26,7 @@ from matplotlib.ticker import FuncFormatter
 from PIL import Image, ImageFont
 
 PASTA = Path(__file__).resolve().parent
-ARTIGO = PASTA.parent / "artigo_atualizado"
+ARTIGO = PASTA.parent / "artigo"
 W, H = 13.333333, 7.5
 EMU = 914400
 FONT = "Arial"
