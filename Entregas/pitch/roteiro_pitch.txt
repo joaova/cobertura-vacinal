@@ -1,6 +1,15 @@
 APRESENTAÇÃO FINAL — BANCO DE DADOS (17/12/2026)
-13 slides + demonstração guiada da plataforma = 15 minutos totais (~8 min de slides + ~5–6 min de demonstração + ~1–2 min de fechamento).
+13 slides (~10 min) + demonstração guiada da plataforma ao final (~5 min) = 15 minutos totais.
 Plataforma publicada: https://cobertura-vacinal.streamlit.app/
+
+Divisão entre os 3 apresentadores:
+- Apresentador 1 (0:00–5:50 | 5 min 50s): Slides 01 a 07 (Motivação, Objetivo, ETL, Esquema relacional, Tecnologias e Implementação).
+- Apresentador 2 (5:50–10:00 | 4 min 10s): Slides 08 a 13 (Resultados, Pendências e limites, Perspectivas futuras, Referências e QR code).
+- Apresentador 3 (10:00–15:00 | 5 min 00s): Demonstração da aplicação no navegador (após o Slide 13, sem tocar nos slides) + encerramento.
+
+======================================================================
+APRESENTADOR 1 — SLIDES 01 A 07 (0:00–5:50 | 5 min 50s)
+======================================================================
 
 01. Cobertura vacinal e incidência de sarampo no RS
 0:00–0:20 (20s)
@@ -28,7 +37,11 @@ Python e pandas fazem o ETL; SQLite concentra o armazenamento e as consultas par
 
 07. Implementação da plataforma
 5:05–5:50 (45s)
-Resumo do que foi entregue: 70 arquivos integrados, 497 municípios do RS, 6 páginas funcionais e 84 testes aprovados. Todas as páginas oferecem filtros dinâmicos, avisos metodológicos, exportações (CSV, Excel, PNG e HTML) e visualização da consulta SQL correspondente.
+Resumo do que foi entregue: 70 arquivos integrados, 497 municípios do RS, 6 páginas funcionais e 84 testes aprovados. Todas as páginas oferecem filtros dinâmicos, avisos metodológicos, exportações (CSV, Excel, PNG e HTML) e visualização da consulta SQL correspondente. [Passa a palavra para o Apresentador 2 apresentar os resultados.]
+
+======================================================================
+APRESENTADOR 2 — SLIDES 08 A 13 (5:50–10:00 | 4 min 10s)
+======================================================================
 
 08. Resultados: cobertura histórica D1 e D2 (2015–2026)
 5:50–6:50 (1 min)
@@ -38,27 +51,30 @@ Na série histórica de 2015 a 2026, a segunda dose (D2) fica abaixo da meta de 
 6:50–7:50 (1 min)
 Mostrar por que é essencial combinar número absoluto de casos e incidência por 100 mil habitantes: em 2019 no RS, Carlos Gomes teve 1 único caso em 1.377 habitantes, gerando taxa de 72,62/100 mil, enquanto Porto Alegre teve 22 casos e taxa de 1,48/100 mil.
 
-[DEMONSTRAÇÃO AO VIVO DA PLATAFORMA — 5 min (7:50–12:50)]
-Trocar para o navegador em https://cobertura-vacinal.streamlit.app/:
+10. Pendências e limites de interpretação
+7:50–8:50 (1 min)
+Destacar o que permanece pendente (validação epidemiológica dos métodos anuais e sentinelas 10^-6, reconciliação dos totais de casos com balanços revisados do MS e avaliação de usabilidade com preceptores das UBS) e reforçar os limites conceituais (cobertura administrativa != imunidade real; relação ecológica != causalidade).
+
+11. Perspectivas futuras
+8:50–9:30 (40s)
+Como evolução futura, propomos passar do nível municipal para o mapeamento por área de abrangência de cada UBS, identificando áreas e grupos com menor cobertura para apoiar ações locais de vacinação — mediante dados territoriais compatíveis e validação com as equipes.
+
+12. Fontes e referências
+9:30–9:45 (15s)
+Reforçar que as referências completas com URLs e DOIs estão documentadas no artigo.
+
+13. Acesso à plataforma (QR code)
+9:45–10:00 (15s)
+Deixar em tela o QR code e o link https://cobertura-vacinal.streamlit.app/ e fazer a transição: "A plataforma já está publicada neste endereço, e agora o [Apresentador 3] vai demonstrar o funcionamento ao vivo."
+
+======================================================================
+APRESENTADOR 3 — DEMONSTRAÇÃO DA PLATAFORMA (10:00–15:00 | 5 min)
+======================================================================
+Navegador aberto em https://cobertura-vacinal.streamlit.app/ (sem tocar nos slides):
 1) Visão geral (30s): KPIs de 2025, gráfico D1/D2 × casos e alternância do método de cobertura na sidebar.
 2) Cobertura vacinal (1 min): aba CB4 (Municípios do RS na meta), filtro "Abaixo da meta", busca por município e expander "Ver consulta SQL".
 3) Casos e incidência (1 min): ranking de 2019 (Carlos Gomes vs. Porto Alegre) e modo "Acumulado no intervalo" (2018–2020).
 4) Cobertura × sarampo (1 min): aba "Relação exploratória" (RS por município, D2, 2019, pop. mín. 5.000) + bloco "Contexto epidemiológico" vs. balanço oficial do MS.
 5) Ficha do município (45s): Porto Alegre, série anual, doses mensais por ano e download em Excel (2 abas).
-6) Dados e metodologia (45s): Manifesto SHA-256, Modelo relacional, Log de qualidade e Consultas SQL.
-
-10. Pendências e limites de interpretação
-12:50–13:50 (1 min)
-Retomando os slides: destacar o que permanece pendente (validação epidemiológica dos métodos anuais e sentinelas 10^-6, reconciliação dos totais de casos com balanços revisados do MS e avaliação de usabilidade com preceptores das UBS) e reforçar os limites conceituais (cobertura administrativa != imunidade real; relação ecológica != causalidade).
-
-11. Perspectivas futuras
-13:50–14:30 (40s)
-Como evolução futura, propomos passar do nível municipal para o mapeamento por área de abrangência de cada UBS, identificando áreas e grupos com menor cobertura para apoiar ações locais de vacinação — mediante dados territoriais compatíveis e validação com as equipes.
-
-12. Fontes e referências
-14:30–14:45 (15s)
-Reforçar que as referências completas com URLs e DOIs estão documentadas no artigo.
-
-13. Acesso à plataforma (QR code — encerramento)
-14:45–15:00 (15s)
-Agradecer à professora e deixar em tela o QR code e o link https://cobertura-vacinal.streamlit.app/ para acesso direto.
+6) Dados e metodologia (35s): Manifesto SHA-256, Modelo relacional, Log de qualidade e Consultas SQL.
+7) Encerramento (10s): agradecer à professora e encerrar a apresentação.
